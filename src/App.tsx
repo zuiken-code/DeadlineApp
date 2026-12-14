@@ -1,18 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ActionLists } from './components/ActionLists'
 import { AnalyticsConsentDialog } from './components/AnalyticsConsentDialog'
 import { AppHeader } from './components/AppHeader'
 import { BottomNavigation } from './components/BottomNavigation'
 import { DeadlineCard } from './components/DeadlineCard'
-import { EditSheet } from './components/EditSheet'
-import { TodoEditSheet } from './components/TodoEditSheet'
 import { TutorialSheet } from './components/TutorialSheet'
 import { GuidedTutorial } from './components/GuidedTutorial'
 import type { GuideFinishAction } from './components/GuidedTutorial'
 import { NotificationPrompt } from './components/NotificationPrompt'
 import { SettingsPage } from './components/SettingsPage'
 import type { SheetMode } from './components/EditSheet'
+
 import {
   formatDeadline,
   getDaysLeft,
@@ -50,6 +48,9 @@ import {
 } from './data/pushNotifications'
 import type { PushStatus } from './data/pushNotifications'
 import './App.css'
+
+const EditSheet = lazy(() => import('./components/EditSheet').then(({ EditSheet }) => ({ default: EditSheet })))
+const TodoEditSheet = lazy(() => import('./components/TodoEditSheet').then(({ TodoEditSheet }) => ({ default: TodoEditSheet })))
 
 type InstallPromptEvent = Event & { prompt: () => Promise<void> }
 
@@ -203,14 +204,14 @@ function App() {
     const next = updateItems('todo', (items) => items.map((item) => (
       item.id === id && nextItem ? nextItem : item
     )))
-    if (!next || !previous || !nextItem) return
+    if (!next || !previous || !nextItem) return false
     if (getTodoProgressPercentage(previous) !== getTodoProgressPercentage(nextItem)) {
       trackAnalyticsEvent('progress_saved', {
         progress_mode: getProgressMode(nextItem),
         progress_bucket: getProgressBucket(getTodoProgressPercentage(nextItem)),
       })
     }
-    setEditingTodoId(null)
+    return true
   }
 
   const openAdd = (kind: ListKind) => {
@@ -227,35 +228,33 @@ function App() {
 
   const closeSheet = () => setSheet(null)
 
-  const addItem = (event: FormEvent) => {
-    event.preventDefault()
+  const addItem = () => {
     const title = draft.trim()
-    if (!title || sheet !== 'todo') return
+    if (!title || sheet !== 'todo') return false
     const newItem: ListItem = { id: Date.now(), title, completed: false, progress: 0 }
     const next = updateItems(sheet, (items) => [...items, newItem])
-    if (!next) return
+    if (!next) return false
     trackAnalyticsEvent('todo_added', {
       progress_mode: getProgressMode(newItem),
       todo_count_bucket: getTodoCountBucket(next.length),
     })
-    closeSheet()
-    setDraft('')
+    return true
   }
 
-  const updateGoal = (event: FormEvent) => {
-    event.preventDefault()
-    if (!goalDraft.title.trim() || !goalDraft.deadline) return
-    if (!isDeadlineWithinRange(goalDraft.deadline, todayKey)) {
+  const updateGoal = () => {
+    const deadline = goalDraft.deadline || todayKey
+    if (!goalDraft.title.trim()) return false
+    if (!isDeadlineWithinRange(deadline, todayKey)) {
       setStorageMessage('期限は今日から5年以内で設定してください。')
-      return
+      return false
     }
-    const next = { ...goalDraft, title: goalDraft.title.trim() }
+    const next = { ...goalDraft, title: goalDraft.title.trim(), deadline }
     const hadGoal = Boolean(goal.title && goal.deadline)
     const titleChanged = goal.title !== next.title
     const deadlineChanged = goal.deadline !== next.deadline
     if (!saveGoal(next)) {
       setStorageMessage('目標を端末に保存できませんでした。空き容量やブラウザの保存設定を確認してください。')
-      return
+      return false
     }
     setGoal(next)
     setStorageMessage('')
@@ -272,7 +271,7 @@ function App() {
         setPushMessage('目標は保存しましたが、通知内容を更新できませんでした。オンラインで再度お試しください。')
       })
     }
-    closeSheet()
+    return true
   }
 
   const toggleNotifications = async () => {
@@ -422,26 +421,30 @@ function App() {
       <BottomNavigation activePage={activePage} onNavigate={navigate} />
 
       {sheet && (
-        <EditSheet
-          mode={sheet}
-          todayKey={todayKey}
-          draft={draft}
-          goalDraft={goalDraft}
-          onDraftChange={setDraft}
-          onGoalDraftChange={setGoalDraft}
-          onAddItem={addItem}
-          onUpdateGoal={updateGoal}
-          onClose={closeSheet}
-          errorMessage={storageMessage}
-        />
+        <Suspense fallback={null}>
+          <EditSheet
+            mode={sheet}
+            todayKey={todayKey}
+            draft={draft}
+            goalDraft={goalDraft}
+            onDraftChange={setDraft}
+            onGoalDraftChange={setGoalDraft}
+            onAddItem={addItem}
+            onUpdateGoal={updateGoal}
+            onClose={closeSheet}
+            errorMessage={storageMessage}
+          />
+        </Suspense>
       )}
       {editingTodo && (
-        <TodoEditSheet
-          item={editingTodo}
-          onSave={saveTodoEdit}
-          onClose={() => setEditingTodoId(null)}
-          errorMessage={storageMessage}
-        />
+        <Suspense fallback={null}>
+          <TodoEditSheet
+            item={editingTodo}
+            onSave={saveTodoEdit}
+            onClose={() => setEditingTodoId(null)}
+            errorMessage={storageMessage}
+          />
+        </Suspense>
       )}
       {tutorialOpen && (
         <TutorialSheet

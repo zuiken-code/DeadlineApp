@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { getCompletedPageCount, getPageCount, getTodoProgressPercentage } from '../data/appStorage';
 import type { ListItem, ListKind, PageProgress } from '../data/appStorage';
-import { CheckIcon, EditIcon, PlusIcon, TrashIcon } from './Icons';
+import { EditIcon, PlusIcon, TrashIcon } from './Icons';
+import { Checkbox } from './liquid-glass/controls/Checkbox';
 
 type TaskListColumnProps = {
   kind: ListKind;
@@ -91,7 +92,7 @@ function SwipeableListItem({ item, kind, onToggle, onDelete, onEdit, onCurrentPa
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.target instanceof Element && event.target.closest('.task-edit-button, .page-setup-button, input')) return;
+    if (event.target instanceof Element && event.target.closest('.task-edit-button, .page-setup-button, [role="checkbox"], input')) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     suppressClick.current = false;
     startX.current = event.clientX;
@@ -103,7 +104,7 @@ function SwipeableListItem({ item, kind, onToggle, onDelete, onEdit, onCurrentPa
   };
 
   const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.target instanceof Element && event.target.closest('.task-edit-button, .page-setup-button, input')) {
+    if (event.target instanceof Element && event.target.closest('.task-edit-button, .page-setup-button, [role="checkbox"], input')) {
       startX.current = null;
       return;
     }
@@ -145,8 +146,10 @@ function SwipeableListItem({ item, kind, onToggle, onDelete, onEdit, onCurrentPa
       <div className={`list-item ${item.completed ? 'is-complete' : ''}`} onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={handlePointerCancel}>
         <div className="task-cell">
           <div className="task-main-row">
+            <div className="task-check">
+              <Checkbox checked={item.completed} onChange={handleTaskClick} label={`${item.title}を完了`} shape="circle" size="md" color="#26A79A" />
+            </div>
             <button type="button" className="task-toggle" onClick={handleTaskClick} aria-pressed={item.completed}>
-              <span className="checkbox"><CheckIcon /></span>
               <span className="task-title">{item.title}</span>
             </button>
             <button type="button" className="task-edit-button" onClick={() => onEdit(item.id)} aria-label={`${item.title}を編集`} data-tour="todo-edit"><EditIcon /></button>

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
 import type { ListItem, PageProgress } from '../data/appStorage'
 import { CloseIcon } from './Icons'
+import { SaveActionButton } from './SaveActionButton'
 
 type TodoEditSheetProps = {
   item: ListItem
-  onSave: (id: number, title: string, pageProgress: PageProgress) => void
+  onSave: (id: number, title: string, pageProgress: PageProgress) => boolean
   onClose: () => void
   errorMessage?: string
 }
@@ -38,10 +38,9 @@ export function TodoEditSheet({ item, onSave, onClose, errorMessage }: TodoEditS
   })()
   const showValidation = !title.trim() || (Boolean(endPage) && (!hasValidRange || !hasValidCurrent))
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault()
-    if (!canSave) return
-    onSave(item.id, title.trim(), { startPage: start, endPage: end, currentPage: current })
+  const handleSave = () => {
+    if (!canSave) return false
+    return onSave(item.id, title.trim(), { startPage: start, endPage: end, currentPage: current })
   }
 
   return (
@@ -56,7 +55,7 @@ export function TodoEditSheet({ item, onSave, onClose, errorMessage }: TodoEditS
           <button type="button" className="close-button" onClick={onClose} aria-label="編集画面を閉じる"><CloseIcon /></button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={(event) => event.preventDefault()} noValidate>
           <label>
             <span>やることの名前</span>
             <input autoFocus value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例：数学の問題集" />
@@ -97,7 +96,7 @@ export function TodoEditSheet({ item, onSave, onClose, errorMessage }: TodoEditS
           </div>
 
           {errorMessage && <p className="sheet-form-error" role="alert">{errorMessage}</p>}
-          <button className="primary-button" type="submit" disabled={!canSave}>保存する</button>
+          <SaveActionButton label="保存する" disabled={!canSave} onSave={handleSave} onSaved={onClose} />
         </form>
       </section>
     </div>
