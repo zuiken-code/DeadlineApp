@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { getMaximumDeadline, MAX_DEADLINE_YEARS } from '../data/appStorage'
 import type { Goal, ListKind } from '../data/appStorage'
-import { CloseIcon } from './Icons'
+import { ChevronIcon, CloseIcon } from './Icons'
 import { GlassDateReel } from './liquid-glass/glass-date-reel'
 import { SaveActionButton } from './SaveActionButton'
 
@@ -33,6 +34,9 @@ export function EditSheet({
 }: EditSheetProps) {
   const isGoal = mode === 'goal'
   const maximumDeadline = getMaximumDeadline(todayKey)
+  const [datePickerOpen, setDatePickerOpen] = useState(false)
+  const selectedDate = goalDraft.deadline || todayKey
+  const dateLabel = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(`${selectedDate}T00:00:00`))
 
   return (
     <div className="sheet-layer" role="presentation" onMouseDown={onClose}>
@@ -54,7 +58,17 @@ export function EditSheet({
             </label>
             <div className="date-reel-field">
               <span>期限</span>
-              <GlassDateReel className="deadline-date-reel" mode="date" locale="ja-JP" aria-label="目標の期限" value={goalDraft.deadline || todayKey} min={todayKey} max={maximumDeadline} onValueChange={(value) => onGoalDraftChange({ ...goalDraft, deadline: value ?? '' })} />
+              <button type="button" className="date-reel-trigger" aria-expanded={datePickerOpen} aria-controls="deadline-date-picker" onClick={() => setDatePickerOpen((open) => !open)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4M17 3v4M3 10h18" /></svg>
+                <strong>{dateLabel}</strong>
+                <ChevronIcon />
+              </button>
+              {datePickerOpen && (
+                <div id="deadline-date-picker" className="date-reel-panel">
+                  <GlassDateReel className="deadline-date-reel" mode="date" locale="ja-JP" aria-label="目標の期限" value={selectedDate} min={todayKey} max={maximumDeadline} onValueChange={(value) => onGoalDraftChange({ ...goalDraft, deadline: value ?? '' })} />
+                  <button type="button" className="date-reel-done" onClick={() => setDatePickerOpen(false)}>選択完了</button>
+                </div>
+              )}
               <small>期限は今日から{MAX_DEADLINE_YEARS}年以内で設定できます。</small>
             </div>
             {errorMessage && <p className="sheet-form-error" role="alert">{errorMessage}</p>}

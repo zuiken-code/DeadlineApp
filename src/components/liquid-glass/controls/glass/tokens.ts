@@ -23,7 +23,7 @@ export const glassTokens: Record<GlassThemeName, GlassTokens> = {
     frostEdge: '#e2e4e9',
     text: '#1d1d1f',
     textMuted: '#6e6e75',
-    well: 'rgba(0, 0, 0.055)',
+    well: 'rgba(38, 167, 154, 0.12)',
   },
   dark: {
     surface: '#17181c',
@@ -34,7 +34,7 @@ export const glassTokens: Record<GlassThemeName, GlassTokens> = {
     frostEdge: '#1c1d21',
     text: '#f5f5f7',
     textMuted: '#8d8d95',
-    well: 'rgba(255, 255, 0.06)',
+    well: 'rgba(81, 197, 184, 0.14)',
   },
 }
 
