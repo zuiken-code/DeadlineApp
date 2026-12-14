@@ -13,10 +13,10 @@ export function AppHeader({ onEditGoal, onOpenTutorial }: AppHeaderProps) {
         <h1>期限くん</h1>
       </div>
       <div className="topbar-actions">
-        <GlassButton material="tinted" size="md" className="glass-help-action bg-[#e8f7f4] text-[#147a70]" icon={<HelpIcon />} iconPosition="start" onClick={onOpenTutorial}>
+        <GlassButton material="tinted" size="md" className="glass-help-action text-[#147a70]" icon={<HelpIcon />} iconPosition="start" onClick={onOpenTutorial}>
           使い方
         </GlassButton>
-        <GlassButton material="tinted" size="md" className="glass-icon-action bg-[#e8f7f4] text-[#147a70]" onClick={onEditGoal} aria-label="目標と期限を編集">
+        <GlassButton material="tinted" size="md" className="glass-icon-action text-[#147a70]" onClick={onEditGoal} aria-label="目標と期限を編集">
           <EditIcon />
         </GlassButton>
       </div>
