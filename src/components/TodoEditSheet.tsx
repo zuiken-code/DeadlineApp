@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { ListItem, PageProgress } from '../data/appStorage'
 import { CloseIcon } from './Icons'
+import { GlassButton } from './liquid-glass/glass-button'
 
 type TodoEditSheetProps = {
   item: ListItem
@@ -97,7 +98,7 @@ export function TodoEditSheet({ item, onSave, onClose, errorMessage }: TodoEditS
           </div>
 
           {errorMessage && <p className="sheet-form-error" role="alert">{errorMessage}</p>}
-          <button className="primary-button" type="submit" disabled={!canSave}>保存する</button>
+          <GlassButton material="tinted" size="lg" className="glass-primary-action bg-[#26a79a] text-white" type="submit" disabled={!canSave}>保存する</GlassButton>
         </form>
       </section>
     </div>

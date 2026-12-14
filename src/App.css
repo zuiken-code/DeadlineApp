@@ -238,6 +238,13 @@
   gap: 8px;
 }
 
+.glass-help-action svg, .glass-icon-action svg {
+  width: 17px; height: 17px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.glass-icon-action { width: 40px; padding-inline: 0; }
+.glass-primary-action { width: 100%; margin-top: 4px; }
+
 .help-button {
   min-height: 40px;
   padding: 0 11px;

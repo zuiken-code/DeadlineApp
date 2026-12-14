@@ -2,6 +2,7 @@ import type { FormEvent } from 'react'
 import { getMaximumDeadline, MAX_DEADLINE_YEARS } from '../data/appStorage'
 import type { Goal, ListKind } from '../data/appStorage'
 import { CloseIcon } from './Icons'
+import { GlassButton } from './liquid-glass/glass-button'
 
 export type SheetMode = ListKind | 'goal' | null
 
@@ -57,7 +58,7 @@ export function EditSheet({
               <small>期限は今日から{MAX_DEADLINE_YEARS}年以内で設定できます。</small>
             </label>
             {errorMessage && <p className="sheet-form-error" role="alert">{errorMessage}</p>}
-            <button className="primary-button" type="submit">保存する</button>
+            <GlassButton material="tinted" size="lg" className="glass-primary-action bg-[#26a79a] text-white" type="submit">保存する</GlassButton>
           </form>
         ) : (
           <form onSubmit={onAddItem}>
@@ -66,7 +67,7 @@ export function EditSheet({
               <input autoFocus value={draft} onChange={(event) => onDraftChange(event.target.value)} placeholder={mode === 'todo' ? '例：模擬問題を1回解く' : '例：朝30分勉強する'} />
             </label>
             {errorMessage && <p className="sheet-form-error" role="alert">{errorMessage}</p>}
-            <button className="primary-button" type="submit" disabled={!draft.trim()}>追加する</button>
+            <GlassButton material="tinted" size="lg" className="glass-primary-action bg-[#26a79a] text-white" type="submit" disabled={!draft.trim()}>追加する</GlassButton>
           </form>
         )}
       </section>
