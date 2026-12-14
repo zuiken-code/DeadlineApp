@@ -243,7 +243,7 @@
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
 .glass-icon-action { width: 40px; padding-inline: 0; }
-.glass-primary-action { width: 100%; margin-top: 4px; }
+.glass-primary-action { width: 190px; max-width: calc(100% - 24px); justify-self: center; margin-top: 4px; }
 
 .help-button {
   min-height: 40px;
@@ -622,6 +622,7 @@
 .sheet form > label > input:focus-visible, .sheet .page-range-fields input:focus-visible { outline: 3px solid rgba(38, 167, 154, .22); outline-offset: 1px; border-color: rgba(38, 167, 154, .55); }
 .sheet label small { margin-left: 4px; color: var(--tertiary); font: inherit; font-weight: 550; }
 .date-reel-field { min-width: 0; display: grid; gap: 7px; color: var(--secondary); font-size: 12px; font-weight: 650; }
+.deadline-date-reel { justify-self: center; max-width: 100%; }
 .date-reel-field > small { margin-left: 4px; color: var(--tertiary); font-size: 11px; font-weight: 550; }
 .todo-edit-sheet { max-height: min(92svh, 760px); overflow-y: auto; overscroll-behavior: contain; }
 .page-range-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }

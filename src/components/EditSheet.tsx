@@ -54,7 +54,7 @@ export function EditSheet({
             </label>
             <div className="date-reel-field">
               <span>期限</span>
-              <GlassDateReel mode="date" locale="ja-JP" aria-label="目標の期限" value={goalDraft.deadline || todayKey} min={todayKey} max={maximumDeadline} onValueChange={(value) => onGoalDraftChange({ ...goalDraft, deadline: value ?? '' })} />
+              <GlassDateReel className="deadline-date-reel" mode="date" locale="ja-JP" aria-label="目標の期限" value={goalDraft.deadline || todayKey} min={todayKey} max={maximumDeadline} onValueChange={(value) => onGoalDraftChange({ ...goalDraft, deadline: value ?? '' })} />
               <small>期限は今日から{MAX_DEADLINE_YEARS}年以内で設定できます。</small>
             </div>
             {errorMessage && <p className="sheet-form-error" role="alert">{errorMessage}</p>}
