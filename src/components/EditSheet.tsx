@@ -1,8 +1,8 @@
-import type { FormEvent } from 'react'
 import { getMaximumDeadline, MAX_DEADLINE_YEARS } from '../data/appStorage'
 import type { Goal, ListKind } from '../data/appStorage'
 import { CloseIcon } from './Icons'
-import { GlassButton } from './liquid-glass/glass-button'
+import { GlassDateReel } from './liquid-glass/glass-date-reel'
+import { SaveActionButton } from './SaveActionButton'
 
 export type SheetMode = ListKind | 'goal' | null
 
@@ -13,8 +13,8 @@ type EditSheetProps = {
   goalDraft: Goal
   onDraftChange: (value: string) => void
   onGoalDraftChange: (goal: Goal) => void
-  onAddItem: (event: FormEvent) => void
-  onUpdateGoal: (event: FormEvent) => void
+  onAddItem: () => boolean
+  onUpdateGoal: () => boolean
   onClose: () => void
   errorMessage?: string
 }
@@ -47,27 +47,27 @@ export function EditSheet({
         </div>
 
         {isGoal ? (
-          <form onSubmit={onUpdateGoal}>
+          <form onSubmit={(event) => event.preventDefault()}>
             <label>
               <span>目標の名前</span>
               <input autoFocus maxLength={80} value={goalDraft.title} onChange={(event) => onGoalDraftChange({ ...goalDraft, title: event.target.value })} placeholder="例：資格試験に合格する" />
             </label>
-            <label>
+            <div className="date-reel-field">
               <span>期限</span>
-              <input type="date" value={goalDraft.deadline} min={todayKey} max={maximumDeadline} onChange={(event) => onGoalDraftChange({ ...goalDraft, deadline: event.target.value })} />
+              <GlassDateReel mode="date" locale="ja-JP" aria-label="目標の期限" value={goalDraft.deadline || todayKey} min={todayKey} max={maximumDeadline} onValueChange={(value) => onGoalDraftChange({ ...goalDraft, deadline: value ?? '' })} />
               <small>期限は今日から{MAX_DEADLINE_YEARS}年以内で設定できます。</small>
-            </label>
+            </div>
             {errorMessage && <p className="sheet-form-error" role="alert">{errorMessage}</p>}
-            <GlassButton material="tinted" size="lg" className="glass-primary-action bg-[#26a79a] text-white" type="submit">保存する</GlassButton>
+            <SaveActionButton label="保存する" disabled={!goalDraft.title.trim()} onSave={onUpdateGoal} onSaved={onClose} />
           </form>
         ) : (
-          <form onSubmit={onAddItem}>
+          <form onSubmit={(event) => event.preventDefault()}>
             <label>
               <span>{mode === 'todo' ? '具体的にやること' : '毎日続けたいこと'}</span>
               <input autoFocus value={draft} onChange={(event) => onDraftChange(event.target.value)} placeholder={mode === 'todo' ? '例：模擬問題を1回解く' : '例：朝30分勉強する'} />
             </label>
             {errorMessage && <p className="sheet-form-error" role="alert">{errorMessage}</p>}
-            <GlassButton material="tinted" size="lg" className="glass-primary-action bg-[#26a79a] text-white" type="submit" disabled={!draft.trim()}>追加する</GlassButton>
+            <SaveActionButton label="追加する" disabled={!draft.trim()} onSave={onAddItem} onSaved={onClose} />
           </form>
         )}
       </section>
